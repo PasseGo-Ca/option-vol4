@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Options Vol. 4 — Application réelle · PasseGo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap');
+:root{
+  --bg:#fff;--bg2:#f8fafc;--bg3:#f1f5f9;
+  --accent:#7c3aed;--accent2:#8b5cf6;--accent3:#a78bfa;
+  --blue:#2E75B6;--blue-bg:rgba(46,117,182,.08);--blue-border:rgba(46,117,182,.3);
+  --green:#1B7A3D;--green-bg:rgba(27,122,61,.08);--green-border:rgba(27,122,61,.3);
+  --teal:#059669;--teal-bg:rgba(5,150,105,.08);--teal-border:rgba(5,150,105,.3);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.08);--red-border:rgba(239,68,68,.3);
+  --yellow:#f59e0b;--yellow-bg:rgba(245,158,11,.08);--yellow-border:rgba(245,158,11,.3);
+  --purple-bg:rgba(124,58,237,.08);--purple-border:rgba(124,58,237,.3);
+  --text:#0f172a;--text2:#475569;--border:rgba(0,0,0,.08);--muted:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.75;overflow-x:hidden;}
+
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:200;transition:width .1s;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 16px;height:50px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-size:13px;font-weight:800;letter-spacing:1px;}
+.nav-logo .passe{color:#2D2D2D;}
+.nav-logo .go{color:#1B7A3D;}
+.nav-badge{font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--accent);background:var(--purple-bg);border:1px solid var(--purple-border);padding:3px 10px;border-radius:100px;white-space:nowrap;}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.visible{opacity:1;transform:none;}
+.stagger>*{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease;}
+.stagger.visible>*:nth-child(1){opacity:1;transform:none;transition-delay:.05s;}
+.stagger.visible>*:nth-child(2){opacity:1;transform:none;transition-delay:.12s;}
+.stagger.visible>*:nth-child(3){opacity:1;transform:none;transition-delay:.19s;}
+.stagger.visible>*:nth-child(4){opacity:1;transform:none;transition-delay:.26s;}
+.stagger.visible>*:nth-child(5){opacity:1;transform:none;transition-delay:.33s;}
+.stagger.visible>*:nth-child(6){opacity:1;transform:none;transition-delay:.40s;}
+.stagger.visible>*:nth-child(7){opacity:1;transform:none;transition-delay:.47s;}
+.stagger.visible>*:nth-child(8){opacity:1;transform:none;transition-delay:.54s;}
+
+/* COVER */
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px 50px;text-align:center;position:relative;overflow:hidden;}
+.cover-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(124,58,237,.07),transparent 70%),radial-gradient(ellipse 40% 40% at 80% 80%,rgba(139,92,246,.05),transparent 60%);}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(124,58,237,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,.04) 1px,transparent 1px);background-size:40px 40px;}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);animation:float 8s ease-in-out infinite;}
+.orb1{width:260px;height:260px;background:rgba(124,58,237,.07);top:-60px;left:-60px;}
+.orb2{width:200px;height:200px;background:rgba(139,92,246,.05);bottom:-30px;right:-30px;animation-delay:-4s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-18px);}}
+.cover-series{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;background:var(--purple-bg);border:1px solid var(--purple-border);color:var(--accent);padding:6px 14px;border-radius:100px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:22px;animation:fadeUp .8s ease .1s both;}
+.cover-logo{position:relative;z-index:2;margin-bottom:14px;animation:fadeUp .8s ease .2s both;}
+.cover-logo-inner{display:inline-flex;align-items:baseline;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding-right:3px;}
+.cover-logo-inner .passe{color:#2D2D2D;}
+.cover-logo-inner .go{color:#1B7A3D;}
+.cover h1{position:relative;z-index:2;font-family:'Playfair Display',serif;font-size:clamp(38px,10vw,82px);font-weight:900;line-height:1.15;padding-bottom:.1em;background:linear-gradient(135deg,#3b0764 0%,var(--accent) 45%,var(--accent2) 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;animation:fadeUp .9s ease .3s both;}
+.cover-vol{position:relative;z-index:2;font-size:12px;color:var(--muted);font-style:italic;margin-bottom:8px;animation:fadeUp .9s ease .35s both;}
+.cover-sub{position:relative;z-index:2;font-size:13px;color:var(--text2);margin-bottom:32px;line-height:1.7;animation:fadeUp .9s ease .4s both;max-width:340px;}
+.cover-tags{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:28px;animation:fadeUp .9s ease .5s both;}
+.cover-tag{background:rgba(0,0,0,.03);border:1px solid var(--border);padding:5px 11px;border-radius:8px;font-size:10px;color:var(--text2);font-weight:500;}
+.cover-meta{position:relative;z-index:2;font-size:10px;color:var(--muted);letter-spacing:1px;animation:fadeUp .9s ease .6s both;}
+.scroll-ind{position:relative;z-index:2;margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:9px;letter-spacing:1px;text-transform:uppercase;animation:fadeUp 1s ease 1s both;}
+.scroll-line{width:1px;height:28px;background:linear-gradient(to bottom,var(--accent),transparent);animation:sp 2s ease infinite;}
+@keyframes sp{0%,100%{opacity:.3;}50%{opacity:1;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+/* SERIE */
+.serie-section{padding:48px 16px;background:var(--bg2);border-top:1px solid var(--border);}
+.inner{max-width:900px;margin:0 auto;}
+.section-label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+.serie-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px;}
+.serie-item{border-radius:10px;padding:12px;border:1px solid var(--border);background:var(--bg);position:relative;}
+.serie-item.active{border-color:var(--purple-border);background:var(--purple-bg);}
+.serie-item.done{border-color:var(--green-border);background:var(--green-bg);}
+.serie-num{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.serie-item.active .serie-num{color:var(--accent);}
+.serie-item.done .serie-num{color:var(--green);}
+.serie-item:not(.active):not(.done) .serie-num{color:var(--muted);}
+.serie-item h4{font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.serie-item p{font-size:10px;color:var(--text2);}
+.active-tag{position:absolute;top:8px;right:8px;font-size:8px;font-weight:700;letter-spacing:1px;background:var(--accent);color:#fff;padding:2px 6px;border-radius:100px;}
+
+/* CONTENT SECTIONS */
+.content-section{padding:56px 16px;border-top:1px solid var(--border);}
+.content-section:nth-child(odd){background:var(--bg);}
+.content-section:nth-child(even){background:var(--bg2);}
+.section-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:28px;}
+.section-num{font-size:48px;font-weight:900;line-height:1;font-family:'Playfair Display',serif;flex-shrink:0;background:linear-gradient(135deg,rgba(124,58,237,.3),rgba(139,92,246,.15));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.section-head-text h2{font-family:'Playfair Display',serif;font-size:clamp(20px,5vw,32px);color:var(--text);font-weight:800;margin-bottom:4px;line-height:1.2;}
+.section-head-text .en{font-size:11px;color:var(--muted);font-style:italic;}
+.lead{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.8;}
+.lead strong{color:var(--text);}
+
+/* BOXES */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px;}
+.card-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;color:var(--text2);}
+.card p{color:var(--text2);font-size:13px;margin-bottom:8px;}
+.card p:last-child{margin-bottom:0;}
+.principle{background:var(--purple-bg);border:1px solid var(--purple-border);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px;margin:16px 0;}
+.principle .label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+.principle p{color:var(--text);font-size:13px;line-height:1.8;}
+.tip{background:var(--green-bg);border:1px solid var(--green-border);border-left:3px solid var(--green);border-radius:12px;padding:14px 18px;margin:14px 0;}
+.tip .label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:6px;}
+.tip p{color:var(--text2);font-size:13px;}
+.warning{background:var(--red-bg);border:1px solid var(--red-border);border-left:3px solid var(--red);border-radius:12px;padding:14px 18px;margin:14px 0;}
+.warning .label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:6px;}
+.warning p{color:var(--text2);font-size:13px;}
+.caution{background:var(--yellow-bg);border:1px solid var(--yellow-border);border-left:3px solid var(--yellow);border-radius:12px;padding:14px 18px;margin:14px 0;}
+.caution .label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#92400e;margin-bottom:6px;}
+.caution p{color:var(--text2);font-size:13px;}
+
+/* TABLE — scrollable horizontally on mobile */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border-radius:12px;border:1px solid var(--border);}
+table{width:100%;min-width:500px;border-collapse:collapse;background:var(--bg);}
+thead tr{background:var(--purple-bg);}
+th{padding:10px 12px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent);border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:10px 12px;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--purple-bg);}
+td strong{color:var(--text);}
+.win{color:var(--green);font-weight:700;}
+.lose{color:var(--red);font-weight:700;}
+.neutral{color:var(--blue);font-weight:700;}
+
+.interactive-label{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);background:var(--purple-bg);border:1px solid var(--purple-border);padding:4px 10px;border-radius:100px;margin-bottom:12px;}
+
+/* REGIME GRID — 1 col on mobile, 2 on wider */
+.regime-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:16px 0;}
+@media(min-width:560px){.regime-grid{grid-template-columns:repeat(2,1fr);}}
+.regime-card{border-radius:14px;padding:16px;border:1px solid;transition:transform .2s;}
+.regime-card:active{transform:scale(.98);}
+.regime-card.spring{background:rgba(16,185,129,.05);border-color:rgba(16,185,129,.25);}
+.regime-card.summer{background:rgba(245,158,11,.05);border-color:rgba(245,158,11,.25);}
+.regime-card.autumn{background:rgba(239,68,68,.05);border-color:rgba(239,68,68,.25);}
+.regime-card.winter{background:rgba(46,117,182,.05);border-color:rgba(46,117,182,.25);}
+.regime-icon{font-size:22px;margin-bottom:8px;}
+.regime-name{font-size:13px;font-weight:800;margin-bottom:3px;}
+.regime-card.spring .regime-name{color:#059669;}
+.regime-card.summer .regime-name{color:#d97706;}
+.regime-card.autumn .regime-name{color:#dc2626;}
+.regime-card.winter .regime-name{color:#2563eb;}
+.regime-condition{font-size:10px;color:var(--text2);margin-bottom:12px;font-style:italic;}
+.regime-strats h4{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;color:var(--text2);}
+.strat-pills{display:flex;flex-wrap:wrap;gap:5px;}
+.strat-pill{font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;border:1px solid;line-height:1.6;}
+.spring .strat-pill{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.3);color:#059669;}
+.summer .strat-pill{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3);color:#d97706;}
+.autumn .strat-pill{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.3);color:#dc2626;}
+.winter .strat-pill{background:rgba(46,117,182,.08);border-color:rgba(46,117,182,.3);color:#2563eb;}
+.pill-avoid{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.3);color:#dc2626;}
+
+/* ERRORS */
+.error-grid{display:flex;flex-direction:column;gap:10px;margin:16px 0;}
+.error-card{display:flex;gap:12px;border-radius:14px;padding:16px;border:1px solid var(--red-border);background:var(--red-bg);cursor:pointer;transition:transform .15s;}
+.error-card:active{transform:scale(.98);}
+.error-num{font-size:24px;font-weight:900;font-family:'Playfair Display',serif;color:var(--red);opacity:.35;flex-shrink:0;line-height:1;width:28px;text-align:center;}
+.error-body{flex:1;min-width:0;}
+.error-body h3{font-size:13px;font-weight:800;color:var(--text);margin-bottom:5px;line-height:1.4;}
+.error-body p{font-size:12px;color:var(--text2);line-height:1.65;}
+.error-fix{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--green-bg);border:1px solid var(--green-border);font-size:12px;color:#065f46;display:none;line-height:1.65;}
+.error-fix.show{display:block;}
+.error-toggle{font-size:10px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;margin-top:8px;}
+
+/* SIM BOX */
+.sim-box{background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:18px;margin:14px 0;}
+.sim-box h3{font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.sim-sub{font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6;}
+.sim-inputs{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px;}
+@media(min-width:480px){.sim-inputs{grid-template-columns:1fr 1fr;}}
+.sim-field label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;}
+.sim-field input,.sim-field select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:16px;/* 16px prevents iOS zoom */color:var(--text);outline:none;background:#fff;}
+.sim-field input:focus,.sim-field select:focus{border-color:var(--accent);}
+.sim-result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px;}
+@media(min-width:400px){.sim-result-grid{grid-template-columns:repeat(3,1fr);}}
+.sim-res{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+.sim-res-label{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.sim-res-val{font-family:'Playfair Display',serif;font-size:18px;font-weight:900;line-height:1.2;}
+.sim-res-val.g{color:var(--green);}
+.sim-res-val.r{color:var(--red);}
+.sim-res-val.b{color:var(--blue);}
+.sim-res-val.p{color:var(--accent);}
+
+/* PLAYBOOK STEPS */
+.playbook{display:flex;flex-direction:column;gap:0;margin:20px 0;}
+.pb-step{display:flex;gap:14px;padding-bottom:22px;position:relative;}
+.pb-step:last-child{padding-bottom:0;}
+.pb-left{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+.pb-num{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;}
+.pb-line{width:2px;flex:1;background:linear-gradient(to bottom,var(--purple-border),transparent);margin-top:4px;}
+.pb-content{padding-top:6px;}
+.pb-content h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.pb-content p{font-size:12px;color:var(--text2);line-height:1.75;}
+
+/* CHECKLIST */
+.checklist{display:flex;flex-direction:column;gap:8px;margin:14px 0;}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:11px;cursor:pointer;font-size:12px;color:var(--text2);line-height:1.6;transition:.15s;-webkit-tap-highlight-color:transparent;}
+.check-item:active{transform:scale(.99);}
+.check-item.done{background:var(--green-bg);border-color:var(--green-border);}
+.check-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.check-bar-wrap{background:var(--bg3);border-radius:100px;height:7px;overflow:hidden;margin-top:10px;}
+.check-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:100px;transition:width .5s ease;}
+.check-label-text{font-size:11px;color:var(--text2);margin-top:6px;text-align:center;}
+
+/* QUIZ */
+.quiz-box{background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:18px;margin:16px 0;}
+.qpb{height:4px;background:var(--border);border-radius:100px;margin-bottom:18px;overflow:hidden;}
+.qpf{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:100px;transition:width .4s ease;}
+.q-counter{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.q-text{font-size:14px;font-weight:700;color:var(--text);margin-bottom:16px;line-height:1.5;}
+.q-opts{display:flex;flex-direction:column;gap:8px;}
+.q-opt{padding:12px 14px;border:2px solid var(--border);border-radius:11px;cursor:pointer;font-size:13px;color:var(--text2);background:#fff;text-align:left;font-family:'Inter',sans-serif;transition:.15s;-webkit-tap-highlight-color:transparent;line-height:1.4;}
+.q-opt:active:not(.disabled){transform:scale(.99);}
+.q-opt.correct{border-color:var(--green);background:var(--green-bg);color:var(--green);font-weight:700;}
+.q-opt.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red);}
+.q-opt.disabled{cursor:default;}
+.q-expl{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:12px;line-height:1.7;display:none;}
+.q-expl.show{display:block;}
+.q-expl.ok{background:var(--green-bg);color:#065f46;border:1px solid var(--green-border);}
+.q-expl.ko{background:var(--red-bg);color:#991b1b;border:1px solid var(--red-border);}
+.q-nav{display:flex;justify-content:flex-end;margin-top:12px;}
+.q-btn{padding:10px 22px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:100px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;}
+.q-btn:disabled{opacity:.4;cursor:default;}
+.q-score{text-align:center;padding:20px 0;}
+.q-score .sn{font-family:'Playfair Display',serif;font-size:56px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.q-score .sl{font-size:12px;color:var(--text2);margin-top:5px;}
+.q-score .sm{font-size:13px;font-weight:600;color:var(--text);margin:10px 0 16px;line-height:1.5;}
+.q-restart{padding:10px 24px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:100px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
+
+/* FINAL */
+.final-section{padding:64px 20px;background:linear-gradient(135deg,#1e0a3c,#2d1563,#1e0a3c);text-align:center;position:relative;overflow:hidden;}
+.final-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(124,58,237,.12),transparent);}
+.final-inner{position:relative;z-index:1;max-width:560px;margin:0 auto;}
+.final-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.4);color:var(--accent3);padding:6px 14px;border-radius:100px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;}
+.final-title{font-family:'Playfair Display',serif;font-size:clamp(24px,6vw,44px);font-weight:900;color:#fff;margin-bottom:12px;line-height:1.15;}
+.final-sub{font-size:13px;color:rgba(255,255,255,.55);margin-bottom:28px;line-height:1.75;}
+.final-pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+.final-pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);padding:5px 11px;border-radius:100px;font-size:10px;font-weight:600;}
+
+.footer{background:var(--bg2);border-top:1px solid var(--border);padding:44px 20px;text-align:center;}
+.footer-logo{font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;padding-right:3px;}
+.footer-logo .passe{color:#2D2D2D;}
+.footer-logo .go{color:#1B7A3D;}
+.footer p{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.disclaimer{max-width:560px;margin:14px auto 0;padding:12px 14px;background:rgba(0,0,0,.025);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--muted);line-height:1.6;}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav>
+  <div class="nav-logo"><span class="passe">Passe</span><span class="go">Go</span></div>
+  <div class="nav-badge">Vol. 4 · Application réelle</div>
+</nav>
+
+<!-- COVER -->
+<section class="cover">
+  <div class="cover-bg"></div><div class="grid-bg"></div>
+  <div class="orb orb1"></div><div class="orb orb2"></div>
+  <div class="cover-series">Série Options · Vol. 4 sur 4 · Salle de Guerre</div>
+  <div class="cover-logo"><div class="cover-logo-inner"><span class="passe">Passe</span><span class="go">Go</span></div></div>
+  <h1>Application<br>réelle</h1>
+  <div class="cover-vol">Maîtriser les options — Volume 4 sur 4</div>
+  <p class="cover-sub">Regime Radar × Options — Intégrer les stratégies dans un portefeuille réel, gérer le risque et éviter les 8 erreurs fatales</p>
+  <div class="cover-tags">
+    <span class="cover-tag">Regime Radar × Options</span>
+    <span class="cover-tag">Dimensionnement</span>
+    <span class="cover-tag">8 erreurs fatales</span>
+    <span class="cover-tag">Playbook complet</span>
+    <span class="cover-tag">Risk management</span>
+  </div>
+  <div class="cover-meta">21 FÉVRIER 2026 · SALLE DE GUERRE · PASSEGO</div>
+  <div class="scroll-ind"><span>Commencer</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- SERIE -->
+<section class="serie-section">
+  <div class="inner">
+    <div class="section-label reveal">La série complète</div>
+    <div class="serie-grid stagger">
+      <div class="serie-item done"><div class="serie-num">Vol. 1</div><h4>Les fondations</h4><p>Call, Put, Strike, Premium.</p></div>
+      <div class="serie-item done"><div class="serie-num">Vol. 2</div><h4>Temps & volatilité</h4><p>Theta, IV, Grecques.</p></div>
+      <div class="serie-item done"><div class="serie-num">Vol. 3</div><h4>Les stratégies</h4><p>Spreads, straddles...</p></div>
+      <div class="serie-item active"><div class="active-tag">Ici</div><div class="serie-num">Vol. 4</div><h4>Application réelle</h4><p>Regime Radar + risk mgmt.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- S1 — REGIME × OPTIONS -->
+<section id="s1" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">01</div>
+      <div class="section-head-text reveal">
+        <div class="section-label">Le cœur du système</div>
+        <h2>Regime Radar × Options</h2>
+        <div class="en">Matching Strategies to Market Seasons</div>
+      </div>
+    </div>
+    <p class="lead reveal">Les volumes 1 à 3 vous ont donné les outils. Le Regime Radar vous dit <strong>quand et comment les utiliser</strong>. Chaque saison économique crée un environnement différent — direction, volatilité, risk/reward. Mauvaise stratégie dans la mauvaise saison = nager contre le courant avec Theta qui joue contre vous.</p>
+    <div class="principle reveal">
+      <div class="label">⚡ Le double filtre obligatoire</div>
+      <p><strong>(1) Dans quelle saison sommes-nous ?</strong> → biais directionnel. <strong>(2) Où est l'IV Rank ?</strong> → acheter ou vendre de la vol. Ces deux filtres éliminent ~50 % des mauvaises décisions avant même d'ouvrir un ordre.</p>
+    </div>
+    <div class="regime-grid stagger">
+      <div class="regime-card spring">
+        <div class="regime-icon">🌱</div>
+        <div class="regime-name">PRINTEMPS</div>
+        <div class="regime-condition">Croissance ↑ · Inflation ↓</div>
+        <div class="regime-strats">
+          <h4>✅ À privilégier</h4>
+          <div class="strat-pills"><span class="strat-pill spring">Call acheté</span><span class="strat-pill spring">Bull Call Spread</span><span class="strat-pill spring">Covered Call OTM</span></div>
+          <h4 style="margin-top:10px;">❌ À éviter</h4>
+          <div class="strat-pills"><span class="strat-pill pill-avoid">Put nu</span><span class="strat-pill pill-avoid">Bear Spread</span></div>
+        </div>
+      </div>
+      <div class="regime-card summer">
+        <div class="regime-icon">☀️</div>
+        <div class="regime-name">ÉTÉ</div>
+        <div class="regime-condition">Croissance ↑ · Inflation ↑</div>
+        <div class="regime-strats">
+          <h4>✅ À privilégier</h4>
+          <div class="strat-pills"><span class="strat-pill summer">Covered Call énergie</span><span class="strat-pill summer">Straddle avant Fed</span><span class="strat-pill summer">TIPS Call</span></div>
+          <h4 style="margin-top:10px;">❌ À éviter</h4>
+          <div class="strat-pills"><span class="strat-pill pill-avoid">TLT Call</span><span class="strat-pill pill-avoid">Duration longue</span></div>
+        </div>
+      </div>
+      <div class="regime-card autumn">
+        <div class="regime-icon">🍂</div>
+        <div class="regime-name">AUTOMNE</div>
+        <div class="regime-condition">Croissance ↓ · Inflation ↑</div>
+        <div class="regime-strats">
+          <h4>✅ À privilégier</h4>
+          <div class="strat-pills"><span class="strat-pill autumn">Protective Put</span><span class="strat-pill autumn">Collar</span><span class="strat-pill autumn">Bear Put Spread</span></div>
+          <h4 style="margin-top:10px;">❌ À éviter</h4>
+          <div class="strat-pills"><span class="strat-pill pill-avoid">Straddle (IV haute)</span><span class="strat-pill pill-avoid">Call nu cyclique</span></div>
+        </div>
+      </div>
+      <div class="regime-card winter">
+        <div class="regime-icon">❄️</div>
+        <div class="regime-name">HIVER</div>
+        <div class="regime-condition">Croissance ↓ · Inflation ↓</div>
+        <div class="regime-strats">
+          <h4>✅ À privilégier</h4>
+          <div class="strat-pills"><span class="strat-pill winter">Protective Put</span><span class="strat-pill winter">Bear Put Spread</span><span class="strat-pill winter">Calendar TLT</span></div>
+          <h4 style="margin-top:10px;">❌ À éviter</h4>
+          <div class="strat-pills"><span class="strat-pill pill-avoid">Covered Call</span><span class="strat-pill pill-avoid">Bull Spread offensif</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tbl-wrap reveal">
+      <table>
+        <thead><tr><th>Saison</th><th>IV typique</th><th>Biais</th><th>Stratégie principale</th></tr></thead>
+        <tbody>
+          <tr><td><strong>🌱 Printemps</strong></td><td>Basse</td><td class="win">Haussier</td><td>Bull Call Spread, Covered Call OTM</td></tr>
+          <tr><td><strong>☀️ Été</strong></td><td>Hausse</td><td class="win">Haussier (réels)</td><td>Straddle avant Fed, Covered Call énergie</td></tr>
+          <tr><td><strong>🍂 Automne</strong></td><td>Élevée</td><td class="lose">Défensif</td><td>Collar, Protective Put, Bear Spread</td></tr>
+          <tr><td><strong>❄️ Hiver</strong></td><td>Très élevée</td><td class="lose">Baissier</td><td>Bear Put Spread, Protective Put</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip reveal">
+      <div class="label">💡 IV Rank — la règle simple</div>
+      <p>IV Rank &lt; 30 % → achetez de la vol. IV Rank &gt; 60 % → vendez de la vol. Ne jamais acheter des options quand l'IV est dans le 80e percentile — vous payez la prime d'assurance au prix fort.</p>
+    </div>
+  </div>
+</section>
+
+<!-- S2 — DIMENSIONNEMENT -->
+<section id="s2" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">02</div>
+      <div class="section-head-text reveal">
+        <div class="section-label">Risk management</div>
+        <h2>Dimensionner les positions</h2>
+        <div class="en">Position Sizing for Options</div>
+      </div>
+    </div>
+    <p class="lead reveal">Les options amplifient tout. Un bêta élevé combiné à un levier implicite peut multiplier les pertes par 5 à 10. Le dimensionnement n'est pas une suggestion — c'est la fondation.</p>
+    <div class="principle reveal">
+      <div class="label">📐 Notre règle — Salle de Guerre</div>
+      <p>On ne risque <strong>jamais plus de 1–2 % du portefeuille total</strong> sur une seule position en options. Perdre la prime entière doit être un coût acceptable — comme une assurance. Ce qui n'est jamais acceptable : vendre des actifs pour couvrir une perte en options.</p>
+    </div>
+    <div class="interactive-label reveal">🧮 Simulateur — Dimensionnement</div>
+    <div class="sim-box reveal">
+      <h3>Calculez la taille maximale</h3>
+      <p class="sim-sub">Portefeuille, régime et stratégie → nombre de contrats maximum.</p>
+      <div class="sim-inputs">
+        <div class="sim-field"><label>Valeur du portefeuille ($)</label><input type="number" id="sz_port" value="50000" step="1000" oninput="szUpdate()"></div>
+        <div class="sim-field"><label>Saison (Regime Radar)</label>
+          <select id="sz_regime" onchange="szUpdate()">
+            <option value="spring">🌱 Printemps</option>
+            <option value="summer">☀️ Été</option>
+            <option value="autumn">🍂 Automne</option>
+            <option value="winter">❄️ Hiver</option>
+          </select>
+        </div>
+        <div class="sim-field"><label>Type de stratégie</label>
+          <select id="sz_strat" onchange="szUpdate()">
+            <option value="hedge">Couverture (Put / Collar)</option>
+            <option value="income">Revenu (Covered Call)</option>
+            <option value="directional">Directionnel (Spread / Call)</option>
+            <option value="vol">Volatilité (Straddle)</option>
+          </select>
+        </div>
+        <div class="sim-field"><label>Premium par contrat ($)</label><input type="number" id="sz_prem" value="180" step="10" oninput="szUpdate()"></div>
+      </div>
+      <div class="sim-result-grid" id="sz_results"></div>
+      <div id="sz_verdict" style="margin-top:12px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.65;font-weight:500;"></div>
+    </div>
+    <div class="tbl-wrap reveal">
+      <table>
+        <thead><tr><th>Stratégie</th><th>% max</th><th>🌱</th><th>☀️</th><th>🍂</th><th>❄️</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Couverture</strong></td><td>1–2 %</td><td class="neutral">1 %</td><td class="neutral">1,5 %</td><td class="win">2 %</td><td class="win">2 %</td></tr>
+          <tr><td><strong>Revenu (CC)</strong></td><td>sur pos.</td><td class="win">Actif</td><td class="win">Actif</td><td class="win">Actif</td><td class="neutral">Réduit</td></tr>
+          <tr><td><strong>Directionnel</strong></td><td>0,5–1,5 %</td><td class="win">1,5 %</td><td class="neutral">1 %</td><td class="neutral">0,5 %</td><td class="lose">Éviter</td></tr>
+          <tr><td><strong>Volatilité</strong></td><td>0,5–1 %</td><td class="win">1 %</td><td class="neutral">0,75 %</td><td class="lose">Éviter</td><td class="lose">Éviter</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warning reveal">
+      <div class="label">⚠️ La règle des 5 %</div>
+      <p>L'exposition totale en options spéculatives ne doit <strong>jamais dépasser 5 % du portefeuille</strong>. Au-delà, ce ne sont plus des outils — c'est du gambling. Si vous ressentez le besoin de dépasser ce seuil, c'est un signal d'alarme.</p>
+    </div>
+  </div>
+</section>
+
+<!-- S3 — 8 ERREURS -->
+<section id="s3" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">03</div>
+      <div class="section-head-text reveal">
+        <div class="section-label">Carte des erreurs</div>
+        <h2>Les 8 erreurs fatales</h2>
+        <div class="en">The 8 Fatal Mistakes</div>
+      </div>
+    </div>
+    <p class="lead reveal">Ces erreurs ne sont pas théoriques. Appuyez sur chaque carte pour voir le correctif.</p>
+    <div class="error-grid stagger">
+      <div class="error-card" onclick="toggleError(0)">
+        <div class="error-num">1</div>
+        <div class="error-body">
+          <h3>Acheter des options la veille des earnings</h3>
+          <p>L'IV est au sommet. L'IV Crush post-earnings peut effacer 40–60 % de la prime en quelques heures — même si la direction était bonne.</p>
+          <div class="error-toggle" id="et0">▼ Voir le correctif</div>
+          <div class="error-fix" id="ef0">✅ <strong>Correctif :</strong> Achetez 2–3 semaines avant les earnings quand l'IV est encore raisonnable. Ou utilisez un Spread pour limiter l'impact de l'IV Crush. Jamais d'option nue achetée la veille.</div>
+        </div>
+      </div>
+      <div class="error-card" onclick="toggleError(1)">
+        <div class="error-num">2</div>
+        <div class="error-body">
+          <h3>Utiliser les options comme levier spéculatif</h3>
+          <p>Mettre 20–30 % du portefeuille sur des OTM en espérant un 10×. La probabilité est mathématiquement contre vous — c'est du gambling déguisé.</p>
+          <div class="error-toggle" id="et1">▼ Voir le correctif</div>
+          <div class="error-fix" id="ef1">✅ <strong>Correctif :</strong> Maximum 1–2 % par position. Les options sont des outils de précision — pas des billets de loterie. Si le gain est « 10× ou rien », la position est trop spéculative.</div>
+        </div>
+      </div>
+      <div class="error-card" onclick="toggleError(2)">
+        <div class="error-num">3</div>
+        <div class="error-body">
+          <h3>Ignorer la date d'expiration — Theta trap</h3>
+          <p>L'action ne bouge pas pendant 15 jours. Theta a mangé 50 % de la prime. Vous avez raison sur la direction mais tort sur le timing — et vous perdez quand même.</p>
+          <div class="error-toggle" id="et2">▼ Voir le correctif</div>
+          <div class="error-fix" id="ef2">✅ <strong>Correctif :</strong> Prenez toujours plus de temps que vous pensez nécessaire — au moins 60 jours pour une position directionnelle. Vendez avant les 30 derniers jours. Règle : ne jamais aller à expiration sur une option achetée.</div>
+        </div>
+      </div>
+      <div class="error-card" onclick="toggleError(3)">
+        <div class="error-num">4</div>
+        <div class="error-body">
+          <h3>Vendre un Covered Call sur une position en perte</h3>
+          <p>Si l'action rebondit au-dessus du strike, vos actions sont appelées et vous cristallisez la perte. Vous vous enfermez dans le mauvais scénario.</p>
+          <div class="error-toggle" id="et3">▼ Voir le correctif</div>
+          <div class="error-fix" id="ef3">✅ <strong>Correctif :</strong> Couvrez seulement des positions profitables ou neutres. Sur une perte, utilisez un Collar pour plus de protection à la baisse tout en gardant une chance de récupérer.</div>
+        </div>
+      </div>
+      <div class="error-card" onclick="toggleError(4)">
+        <div class="error-num">5</div>
+        <div class="error-body">
+          <h3>Aller à expiration sur une option vendue</h3>
+          <p>L'action est à 2 % au-dessus du strike la veille. Vous ne fermez pas. Un mouvement after-hours et vous êtes assigné 100 actions à un prix hors marché.</p>
+          <div class="error-toggle" id="et4">▼ Voir le correctif</div>
+          <div class="error-fix" id="ef4">✅ <strong>Correctif :</strong> Fermez les options vendues à 50–80 % du profit maximum. Le ratio risque/récompense des 7 derniers jours ne justifie jamais le risque d'assignation.</div>
+        </div>
+      </div>
+      <div class="error-card" onclick="toggleError(5)">
+        <div class="error-num">6</div>
+        <div class="error-body">
+          <h3>Acheter des options OTM très bon marché</h3>
+          <p>Un Call à 0,10 $ semble peu risqué. Vous en achetez 50 contrats. 500 $ = 1 % d'un portefeuille de 50 000 $. La valeur nominale est trompeuse.</p>
+          <div class="error-toggle" id="et5">▼ Voir le correctif</div>
+          <div class="error-fix" id="ef5">✅ <strong>Correctif :</strong> Le prix absolu ne signifie rien. Ce qui compte : le % du portefeuille. Calculez toujours en pourcentage, jamais en valeur nominale.</div>
+        </div>
+      </div>
+      <div class="error-card" onclick="toggleError(6)">
+        <div class="error-num">7</div>
+        <div class="error-body">
+          <h3>Ne pas avoir de plan de sortie avant d'entrer</h3>
+          <p>Vous achetez un Put. L'action monte 15 %. Votre Put perd 60 %. Vous hésitez. 40 jours plus tard, Theta a tout mangé.</p>
+          <div class="error-toggle" id="et6">▼ Voir le correctif</div>
+          <div class="error-fix" id="ef6">✅ <strong>Correctif :</strong> Avant d'entrer : (1) Profit cible — ex. +50 % (2) Stop-loss — ex. −50 % de la prime (3) Date limite — J−21 si la thèse n'est pas confirmée. Ces trois règles se décident AVANT l'entrée.</div>
+        </div>
+      </div>
+      <div class="error-card" onclick="toggleError(7)">
+        <div class="error-num">8</div>
+        <div class="error-body">
+          <h3>Ignorer le régime macroéconomique</h3>
+          <p>Acheter des Calls tech en plein Automne. Le vent macro vous souffle dessus et Theta joue contre vous chaque jour. Nager contre le courant coûte cher en options.</p>
+          <div class="error-toggle" id="et7">▼ Voir le correctif</div>
+          <div class="error-fix" id="ef7">✅ <strong>Correctif :</strong> Vérifiez le Regime Radar AVANT toute position. En Automne/Hiver, une stratégie offensive nécessite une conviction micro exceptionnelle. Dans le doute, protégez d'abord.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- S4 — PLAYBOOK -->
+<section id="s4" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">04</div>
+      <div class="section-head-text reveal">
+        <div class="section-label">Mise en pratique</div>
+        <h2>Le Playbook — 5 étapes</h2>
+        <div class="en">The 5-Step Decision Process</div>
+      </div>
+    </div>
+    <p class="lead reveal">Le processus exact que nous suivons avant toute décision impliquant des options. Chaque étape filtre les mauvaises décisions avant la suivante.</p>
+    <div class="playbook stagger">
+      <div class="pb-step">
+        <div class="pb-left"><div class="pb-num">1</div><div class="pb-line"></div></div>
+        <div class="pb-content"><h3>Identifier le régime</h3><p>GDPNow, ISM, Core CPI, spreads HY. Quelle saison ? Le régime détermine le biais directionnel ET l'approche IV.</p></div>
+      </div>
+      <div class="pb-step">
+        <div class="pb-left"><div class="pb-num">2</div><div class="pb-line"></div></div>
+        <div class="pb-content"><h3>Évaluer l'IV Rank</h3><p>IV Rank &lt; 30 % → acheter de la vol. IV Rank &gt; 60 % → vendre de la vol. Ce filtre élimine à lui seul ~50 % des mauvaises décisions.</p></div>
+      </div>
+      <div class="pb-step">
+        <div class="pb-left"><div class="pb-num">3</div><div class="pb-line"></div></div>
+        <div class="pb-content"><h3>Choisir la stratégie adaptée</h3><p>Protection → Collar ou Protective Put. Revenu → Covered Call. Conviction haussière modérée → Bull Call Spread. Mouvement → Straddle si IV basse. La plus simple qui correspond à la thèse est la meilleure.</p></div>
+      </div>
+      <div class="pb-step">
+        <div class="pb-left"><div class="pb-num">4</div><div class="pb-line"></div></div>
+        <div class="pb-content"><h3>Dimensionner selon le régime</h3><p>Max 1–2 % sur couverture, 0,5–1,5 % sur directionnel. Bêta élevé → taille réduite. Exposition totale options spéculatives ≤ 5 %.</p></div>
+      </div>
+      <div class="pb-step">
+        <div class="pb-left"><div class="pb-num">5</div></div>
+        <div class="pb-content"><h3>Définir les 3 sorties AVANT d'entrer</h3><p><strong>(A)</strong> Profit cible — fermer à +50 % du gain max. <strong>(B)</strong> Stop-loss — couper à −50 % de la prime payée. <strong>(C)</strong> Date limite — fermer à J−21 si la thèse n'est pas confirmée.</p></div>
+      </div>
+    </div>
+    <div class="caution reveal">
+      <div class="label">⚡ La règle des J−21</div>
+      <p>À 21 jours de l'expiration, Theta s'accélère drastiquement. Si votre option achetée n'est pas en profit à J−21, <strong>fermez-la</strong> — peu importe la conviction. Les 3 dernières semaines sont le cimetière des options achetées.</p>
+    </div>
+  </div>
+</section>
+
+<!-- S5 — CHECKLIST + QUIZ -->
+<section id="s5" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">05</div>
+      <div class="section-head-text reveal">
+        <div class="section-label">Mise en pratique</div>
+        <h2>Checklist & Quiz final</h2>
+        <div class="en">Final Checklist & Series Quiz</div>
+      </div>
+    </div>
+
+    <div class="interactive-label reveal">✅ Checklist — Avant chaque position</div>
+    <div class="check-bar-wrap reveal"><div class="check-bar" id="checkBar" style="width:0%"></div></div>
+    <div class="check-label-text reveal" id="checkLabel">0 / 8 critères validés</div>
+    <div class="checklist stagger" id="checkList">
+      <div class="check-item" data-i="0"><span class="check-icon">⬜</span><span><strong>Régime identifié :</strong> J'ai vérifié GDPNow, ISM et CPI cette semaine.</span></div>
+      <div class="check-item" data-i="1"><span class="check-icon">⬜</span><span><strong>IV Rank vérifié :</strong> Je sais si j'achète ou vends de la volatilité.</span></div>
+      <div class="check-item" data-i="2"><span class="check-icon">⬜</span><span><strong>Stratégie alignée :</strong> La stratégie correspond à la saison économique actuelle.</span></div>
+      <div class="check-item" data-i="3"><span class="check-icon">⬜</span><span><strong>Taille ≤ 2 % :</strong> Le premium total n'excède pas 2 % du portefeuille.</span></div>
+      <div class="check-item" data-i="4"><span class="check-icon">⬜</span><span><strong>Exposition totale ≤ 5 % :</strong> Mon exposition spéculative totale reste sous 5 %.</span></div>
+      <div class="check-item" data-i="5"><span class="check-icon">⬜</span><span><strong>Expiration ≥ 45 jours :</strong> Pour une option achetée, l'expiration est à plus de 45 jours.</span></div>
+      <div class="check-item" data-i="6"><span class="check-icon">⬜</span><span><strong>3 sorties définies :</strong> Profit cible, stop-loss et date limite sont notés AVANT l'entrée.</span></div>
+      <div class="check-item" data-i="7"><span class="check-icon">⬜</span><span><strong>Earnings check :</strong> Pas d'annonce de résultats dans les 7 prochains jours.</span></div>
+    </div>
+
+    <div class="interactive-label reveal" style="margin-top:36px;">🧠 Quiz final — Série complète</div>
+    <div class="quiz-box reveal">
+      <div class="qpb"><div class="qpf" id="qFill" style="width:0%"></div></div>
+      <div id="quizContent"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="final-section">
+  <div class="final-inner">
+    <div class="final-badge">🎓 Série complète — 4 volumes</div>
+    <div class="final-title">Vous avez terminé<br>la série Options</div>
+    <div class="final-sub">Des fondations à l'application réelle — vous maîtrisez maintenant le cadre complet pour utiliser les options comme des outils de précision dans un portefeuille aligné au Regime Radar.</div>
+    <div class="final-pills">
+      <span class="final-pill">Vol. 1 — Fondations ✓</span>
+      <span class="final-pill">Vol. 2 — Temps & vol ✓</span>
+      <span class="final-pill">Vol. 3 — Stratégies ✓</span>
+      <span class="final-pill">Vol. 4 — Application ✓</span>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-logo"><span class="passe">Passe</span><span class="go">Go</span></div>
+  <p>Maîtriser les options — Volume 4 · Salle de Guerre · 21 février 2026</p>
+  <div class="disclaimer">⚠️ Ce document est produit à des fins éducatives et ne constitue pas un conseil financier. Les options comportent des risques importants et ne conviennent pas à tous les investisseurs. Nous partageons notre démarche personnelle à titre éducatif.</div>
+</footer>
+
+<script>
+const progressBar=document.getElementById('progress');
+window.addEventListener('scroll',()=>{progressBar.style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%';});
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});},{threshold:0.06});
+document.querySelectorAll('.reveal,.stagger').forEach(el=>obs.observe(el));
+
+/* ERREURS */
+function toggleError(i){
+  const fix=document.getElementById('ef'+i);
+  const tog=document.getElementById('et'+i);
+  const show=fix.classList.toggle('show');
+  tog.textContent=show?'▲ Masquer':'▼ Voir le correctif';
+}
+
+/* SIZING */
+const regimeMulti={spring:{hedge:.01,income:1,directional:.015,vol:.01},summer:{hedge:.015,income:1,directional:.01,vol:.0075},autumn:{hedge:.02,income:1,directional:.005,vol:0},winter:{hedge:.02,income:.5,directional:0,vol:0}};
+const regimeLabel={spring:'🌱 Printemps',summer:'☀️ Été',autumn:'🍂 Automne',winter:'❄️ Hiver'};
+function szUpdate(){
+  const port=+document.getElementById('sz_port').value||50000;
+  const regime=document.getElementById('sz_regime').value;
+  const strat=document.getElementById('sz_strat').value;
+  const prem=+document.getElementById('sz_prem').value||180;
+  const pct=regimeMulti[regime][strat];
+  const maxDollar=Math.round(port*pct);
+  const maxContracts=pct===0?0:Math.max(0,Math.floor(maxDollar/prem));
+  const totalOptMax=Math.round(port*.05);
+  document.getElementById('sz_results').innerHTML=`
+    <div class="sim-res"><div class="sim-res-label">% max</div><div class="sim-res-val p">${pct===0?'Éviter':(pct*100).toFixed(1)+' %'}</div></div>
+    <div class="sim-res"><div class="sim-res-label">$ max</div><div class="sim-res-val ${pct===0?'r':'b'}">${pct===0?'—':maxDollar.toLocaleString('fr-CA')+' $'}</div></div>
+    <div class="sim-res"><div class="sim-res-label">Contrats max</div><div class="sim-res-val ${pct===0?'r':'g'}">${pct===0?'0':maxContracts}</div></div>
+    <div class="sim-res"><div class="sim-res-label">Plafond total</div><div class="sim-res-val b">${totalOptMax.toLocaleString('fr-CA')} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Portefeuille</div><div class="sim-res-val b">${port.toLocaleString('fr-CA')} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Régime</div><div class="sim-res-val p" style="font-size:12px;">${regimeLabel[regime]}</div></div>`;
+  const v=document.getElementById('sz_verdict');
+  if(pct===0){v.style.cssText='margin-top:12px;padding:12px 14px;border-radius:10px;font-size:12px;font-weight:500;background:var(--red-bg);border:1px solid var(--red-border);color:#991b1b;';v.textContent=`⚠️ Stratégie déconseillée en ${regimeLabel[regime]}. Privilegiez la protection.`;}
+  else if(pct<=.01){v.style.cssText='margin-top:12px;padding:12px 14px;border-radius:10px;font-size:12px;font-weight:500;background:var(--yellow-bg);border:1px solid var(--yellow-border);color:#92400e;';v.textContent=`⚡ Maximum ${maxContracts} contrat${maxContracts>1?'s':''} à ${prem} $ = ${maxDollar.toLocaleString('fr-CA')} $ (${(pct*100).toFixed(1)} %).`;}
+  else{v.style.cssText='margin-top:12px;padding:12px 14px;border-radius:10px;font-size:12px;font-weight:500;background:var(--green-bg);border:1px solid var(--green-border);color:#065f46;';v.textContent=`✅ Aligné au régime ${regimeLabel[regime]}. Max ${maxContracts} contrat${maxContracts>1?'s':''} = ${maxDollar.toLocaleString('fr-CA')} $ (${(pct*100).toFixed(1)} %).`;}
+}
+szUpdate();
+
+/* CHECKLIST */
+const checks=Array(8).fill(false);
+document.querySelectorAll('.check-item').forEach(el=>{
+  el.addEventListener('click',()=>{
+    const i=+el.dataset.i;checks[i]=!checks[i];
+    el.classList.toggle('done',checks[i]);
+    el.querySelector('.check-icon').textContent=checks[i]?'✅':'⬜';
+    const done=checks.filter(Boolean).length;
+    document.getElementById('checkBar').style.width=(done/8*100)+'%';
+    document.getElementById('checkLabel').textContent=`${done} / 8 critères validés`;
+  });
+});
+
+/* QUIZ */
+const questions=[
+  {q:"En régime Automne, quelle stratégie est la plus adaptée pour protéger un portefeuille d'actions ?",opts:["Bull Call Spread offensif","Straddle pour profiter de la hausse de vol","Collar sur les positions cycliques existantes","Acheter des Calls sur les émergents"],ans:2,expl:"✅ En Automne, la priorité est la protection. Le Collar combine la vente d'un Call (revenu) et l'achat d'un Put (protection). Le Straddle est tentant mais vous achèteriez de la vol déjà chère."},
+  {q:"L'IV Rank d'un titre est à 78 %. Quelle approche privilégiez-vous ?",opts:["Acheter un Call ATM pour la tendance","Acheter un Straddle avant les earnings","Vendre de la vol — Covered Call ou Collar","IV élevée signifie que l'action va monter"],ans:2,expl:"✅ IV Rank > 60 % = volatilité historiquement chère. C'est le moment de VENDRE de la vol. Acheter des options à 78 % d'IV signifie payer la prime d'assurance au prix fort."},
+  {q:"Portefeuille de 75 000 $. Régime Printemps. Bull Call Spread directionnel. Quel est le maximum à engager ?",opts:["750 $ (1 %)","1 125 $ (1,5 %)","3 750 $ (5 %)","7 500 $ (10 %)"],ans:1,expl:"✅ En Printemps, le directionnel est autorisé à 1,5 % max. 75 000 × 1,5 % = 1 125 $. Dépasser ce seuil transforme l'outil de précision en pari spéculatif."},
+  {q:"Un Covered Call a atteint 65 % de son profit maximum. Que faites-vous ?",opts:["On attend l'expiration pour les derniers 35 %","On ferme — le ratio risque/récompense ne justifie plus d'attendre","On roule le Call vers un strike plus haut","On achète un Put de protection"],ans:1,expl:"✅ À 50–80 % du profit max, fermer est la bonne décision. Les derniers pourcentages nécessitent d'attendre plusieurs semaines avec un risque d'événement imprévu qui peut tout effacer."},
+  {q:"Quelle est la règle des J−21 ?",opts:["Ne jamais ouvrir une option à moins de 21 jours","Fermer toute option achetée à J−21 si la thèse n'est pas confirmée","Rouler une option vendue 21 jours avant l'expiration","Acheter une protection 21 jours avant les earnings"],ans:1,expl:"✅ À 21 jours de l'expiration, Theta s'accélère drastiquement. Si la thèse n'est pas confirmée à ce stade, fermer est une règle de discipline — pas d'analyse."},
+  {q:"En régime Hiver, vous avez un Covered Call sur une position défensive. Quelle est la bonne approche ?",opts:["Hausser le strike — le marché va rebondir","Réduire ou ne pas renouveler — le CC bride la hausse si le marché tourne","Augmenter la fréquence pour plus de revenu","Le Covered Call est idéal en Hiver"],ans:1,expl:"✅ En Hiver, si des signaux de retournement apparaissent, un Covered Call vous empêcherait de capturer la forte reprise initiale. Priorité : protection et cash — pas le revenu par CC."},
+  {q:"Un investisseur met 25 % de son portefeuille sur des Calls OTM car 'c'est peu risqué'. Quelle erreur fait-il ?",opts:["Les OTM sont toujours moins risqués","Il confond valeur nominale et % du portefeuille","Il aurait dû acheter des Puts","Il n'a pas vérifié l'IV Rank"],ans:1,expl:"✅ 'Bon marché' en valeur absolue ne signifie rien. 25 % du portefeuille sur des options — même à 0,05 $ — c'est une exposition massive. La règle des 5 % existe précisément pour éviter ce piège psychologique."},
+  {q:"Avant d'entrer dans une position, quelles sont les 3 sorties obligatoires ?",opts:["Le titre, l'expiration et le strike","Le profit cible, le stop-loss et la date limite","La direction, le régime et l'IV Rank","Le bêta, la taille et le compte"],ans:1,expl:"✅ Les 3 sorties : (A) Profit cible — ex. +50 % du gain max. (B) Stop-loss — ex. −50 % de la prime. (C) Date limite — J−21 si la thèse n'est pas confirmée. Ces 3 règles se décident AVANT l'entrée."},
+];
+let qIdx=0,qScore=0,qAnswered=false;
+function renderQuiz(){
+  const c=document.getElementById('quizContent');
+  if(qIdx>=questions.length){
+    const pct=Math.round(qScore/questions.length*100);
+    const msg=pct>=88?'🏆 Certification PasseGo Options — Série complète maîtrisée. Vous êtes prêt pour la Salle de Guerre.':pct>=63?'👍 Très bon résultat. Relisez les points où vous avez hésité avant de passer en mode réel.':'📚 Reprenez la série depuis le Vol. 2 pour solidifier les bases.';
+    c.innerHTML=`<div class="q-score"><div class="sn">${qScore}/${questions.length}</div><div class="sl">${pct} % · Quiz final de la série</div><div class="sm">${msg}</div><button class="q-restart" onclick="qRestart()">🔄 Recommencer</button></div>`;
+    document.getElementById('qFill').style.width='100%';return;
+  }
+  document.getElementById('qFill').style.width=(qIdx/questions.length*100)+'%';
+  const q=questions[qIdx];
+  c.innerHTML=`<div class="q-counter">Question ${qIdx+1} / ${questions.length}</div>
+  <div class="q-text">${q.q}</div>
+  <div class="q-opts">${q.opts.map((o,i)=>`<button class="q-opt" onclick="qAnswer(${i})">${o}</button>`).join('')}</div>
+  <div class="q-expl" id="qExpl"></div>
+  <div class="q-nav"><button class="q-btn" id="qNext" onclick="qNext()" disabled>Suivant →</button></div>`;
+  qAnswered=false;
+}
+function qAnswer(i){
+  if(qAnswered)return;qAnswered=true;
+  const q=questions[qIdx];
+  const opts=document.querySelectorAll('.q-opt');
+  opts.forEach(o=>o.classList.add('disabled'));
+  if(i===q.ans){opts[i].classList.add('correct');qScore++;}
+  else{opts[i].classList.add('wrong');opts[q.ans].classList.add('correct');}
+  const expl=document.getElementById('qExpl');
+  expl.textContent=q.expl;expl.className='q-expl show '+(i===q.ans?'ok':'ko');
+  document.getElementById('qNext').disabled=false;
+}
+function qNext(){qIdx++;renderQuiz();}
+function qRestart(){qIdx=0;qScore=0;qAnswered=false;renderQuiz();}
+renderQuiz();
+</script>
+</body>
+</html>
